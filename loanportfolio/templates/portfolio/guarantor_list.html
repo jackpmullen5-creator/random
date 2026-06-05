@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Guarantors — Loan Portfolio{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>Guarantors</h1>
+  <a class="btn" href="{% url 'guarantor_create' %}">+ New Guarantor</a>
+</div>
+<p class="subtle">A guarantor can be linked to more than one borrower.</p>
+<div class="card">
+  {% if guarantors %}
+  <table>
+    <thead><tr><th>Name</th><th>Type</th><th>Guaranty Amount</th><th>Linked Borrowers</th><th></th></tr></thead>
+    <tbody>
+      {% for g in guarantors %}
+      <tr>
+        <td>{{ g.name }}</td>
+        <td>{{ g.get_guarantor_type_display }}</td>
+        <td>{% if g.guaranty_amount %}${{ g.guaranty_amount|floatformat:2 }}{% else %}Unlimited{% endif %}</td>
+        <td>
+          {% for b in g.borrowers.all %}
+            <a href="{{ b.get_absolute_url }}">{{ b.customer_id }}</a>{% if not forloop.last %}, {% endif %}
+          {% empty %}<span class="subtle">none</span>{% endfor %}
+        </td>
+        <td><a class="btn small secondary" href="{% url 'guarantor_edit' g.pk %}">Edit</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="muted-empty">No guarantors yet.</div>{% endif %}
+</div>
+{% endblock %}

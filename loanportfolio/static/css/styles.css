@@ -1,0 +1,122 @@
+/* Self-contained styles. No external fonts or CDNs are referenced, so the app
+   never makes an outbound request to render. */
+
+:root {
+  --navy: #1f3a5f;
+  --navy-dark: #16293f;
+  --accent: #2c7a7b;
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --border: #d9dee6;
+  --text: #1f2733;
+  --muted: #6b7785;
+  --danger: #b42318;
+  --danger-bg: #fde8e6;
+  --warn: #9a6700;
+  --warn-bg: #fff4d6;
+  --ok: #1a7f4b;
+  --ok-bg: #e6f4ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+header.topbar {
+  background: var(--navy);
+  color: #fff;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 56px;
+}
+header.topbar .brand { font-weight: 700; font-size: 18px; letter-spacing: .3px; }
+header.topbar nav { display: flex; gap: 18px; flex: 1; }
+header.topbar nav a { color: #cdd8e6; text-decoration: none; font-size: 14px; }
+header.topbar nav a:hover { color: #fff; }
+header.topbar .user { font-size: 13px; color: #cdd8e6; }
+header.topbar .user a { color: #fff; }
+
+main { max-width: 1080px; margin: 24px auto; padding: 0 24px; }
+
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 24px 0 8px; color: var(--navy-dark); }
+.subtle { color: var(--muted); font-size: 13px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+tr:last-child td { border-bottom: none; }
+
+a { color: var(--accent); }
+
+.btn {
+  display: inline-block;
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy-dark); }
+.btn.secondary { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+.btn.small { padding: 4px 10px; font-size: 12px; }
+.btn.approve { background: var(--ok); }
+
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.pill.overdue { background: var(--danger-bg); color: var(--danger); }
+.pill.soon { background: var(--warn-bg); color: var(--warn); }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.neutral { background: #eef1f5; color: var(--muted); }
+
+.stat-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.stat { flex: 1; min-width: 150px; }
+.stat .num { font-size: 26px; font-weight: 700; color: var(--navy); }
+.stat .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.toolbar .actions { display: flex; gap: 8px; }
+
+input[type="text"], input[type="search"], input[type="number"], input[type="date"],
+input[type="password"], select, textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+}
+.search-box { max-width: 320px; }
+
+form.stacked p { margin: 0 0 14px; }
+form.stacked label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+form.stacked .helptext { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+.errorlist { color: var(--danger); font-size: 13px; list-style: none; padding: 0; margin: 4px 0; }
+
+.messages { list-style: none; padding: 0; margin: 0 0 16px; }
+.messages li { padding: 10px 14px; border-radius: 6px; margin-bottom: 8px; font-size: 14px; }
+.messages li.success { background: var(--ok-bg); color: var(--ok); }
+.messages li.error { background: var(--danger-bg); color: var(--danger); }
+.messages li.info, .messages li.warning { background: var(--warn-bg); color: var(--warn); }
+
+.login-wrap { max-width: 360px; margin: 80px auto; }
+.muted-empty { color: var(--muted); font-style: italic; padding: 10px 0; }
+.inline-form { display: inline; }

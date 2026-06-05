@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Loan Portfolio{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="subtle">As of {{ today }}. Reminders fire for items due within 2 months.</p>
+
+<div class="card">
+  <div class="stat-row">
+    <div class="stat"><div class="num">{{ borrower_count }}</div><div class="label">Borrowers</div></div>
+    <div class="stat"><div class="num">{{ overdue|length }}</div><div class="label">Overdue items</div></div>
+    <div class="stat"><div class="num">{{ due_soon|length }}</div><div class="label">Due within 2 months</div></div>
+  </div>
+</div>
+
+<h2>Overdue</h2>
+<div class="card">
+  {% if overdue %}
+  <table>
+    <thead><tr><th>Borrower</th><th>Item</th><th>Type</th><th>Due</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for item in overdue %}
+      <tr>
+        <td><a href="{{ item.borrower.get_absolute_url }}">{{ item.borrower.customer_id }} — {{ item.borrower.name }}</a></td>
+        <td>{{ item.name }}</td>
+        <td>{{ item.get_item_type_display }}</td>
+        <td><span class="pill overdue">{{ item.due_date }}</span></td>
+        <td>{% if item.is_collected %}Collected{% else %}Not collected{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="muted-empty">Nothing overdue. 🎉</div>{% endif %}
+</div>
+
+<h2>Due within 2 months</h2>
+<div class="card">
+  {% if due_soon %}
+  <table>
+    <thead><tr><th>Borrower</th><th>Item</th><th>Type</th><th>Due</th><th>Days</th></tr></thead>
+    <tbody>
+      {% for item in due_soon %}
+      <tr>
+        <td><a href="{{ item.borrower.get_absolute_url }}">{{ item.borrower.customer_id }} — {{ item.borrower.name }}</a></td>
+        <td>{{ item.name }}</td>
+        <td>{{ item.get_item_type_display }}</td>
+        <td><span class="pill soon">{{ item.due_date }}</span></td>
+        <td>{{ item.days_until_due }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="muted-empty">Nothing due in the next 2 months.</div>{% endif %}
+</div>
+{% endblock %}

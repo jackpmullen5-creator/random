@@ -1,0 +1,3 @@
+# Phase 1 has a single dependency. Everything else uses the Python standard
+# library, so the app stays self-contained and easy for IT to deploy.
+Django==5.2.15

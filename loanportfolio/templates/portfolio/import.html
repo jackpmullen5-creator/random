@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Import Borrowers — Loan Portfolio{% endblock %}
+{% block content %}
+<h1>Import Borrowers (one-time seed)</h1>
+<div class="card" style="max-width:640px;">
+  <p class="subtle">Upload a CSV with columns:
+    <code>customer_id, name, entity_type, relationship_manager, risk_rating, industry</code>.
+    Only <code>customer_id</code> and <code>name</code> are required. Existing customer IDs are skipped.</p>
+  <form method="post" enctype="multipart/form-data" class="stacked">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn">Import</button>
+  </form>
+</div>
+{% endblock %}

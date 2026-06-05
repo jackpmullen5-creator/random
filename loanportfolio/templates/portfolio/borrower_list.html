@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Borrowers — Loan Portfolio{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>Borrowers</h1>
+  <div class="actions">
+    <a class="btn" href="{% url 'borrower_create' %}">+ New Borrower</a>
+    <a class="btn secondary" href="{% url 'export_all' %}">Export All (CSV)</a>
+  </div>
+</div>
+
+<form method="get" class="search-box" style="margin-bottom:14px;">
+  <input type="search" name="q" value="{{ query }}" placeholder="Search ID, name, or RM…">
+</form>
+
+<div class="card">
+  {% if borrowers %}
+  <table>
+    <thead><tr><th>Customer ID</th><th>Name</th><th>Type</th><th>Risk</th><th>RM</th><th># Loans</th><th>Current Balance</th></tr></thead>
+    <tbody>
+      {% for b in borrowers %}
+      <tr>
+        <td><a href="{{ b.get_absolute_url }}">{{ b.customer_id }}</a></td>
+        <td>{{ b.name }}</td>
+        <td>{{ b.get_entity_type_display }}</td>
+        <td>{{ b.get_risk_rating_display|default:"—" }}</td>
+        <td>{{ b.relationship_manager|default:"—" }}</td>
+        <td>{{ b.loans.count }}</td>
+        <td>${{ b.total_current_balance|floatformat:2 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="muted-empty">
+    {% if query %}No borrowers match "{{ query }}".{% else %}No borrowers yet. Create one or import a CSV.{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

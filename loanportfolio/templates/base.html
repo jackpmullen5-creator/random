@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Loan Portfolio{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+  {% if user.is_authenticated %}
+  <header class="topbar">
+    <span class="brand">Loan Portfolio</span>
+    <nav>
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'borrower_list' %}">Borrowers</a>
+      <a href="{% url 'guarantor_list' %}">Guarantors</a>
+      <a href="{% url 'import_borrowers' %}">Import</a>
+      <a href="{% url 'export_all' %}">Export All</a>
+      {% if user.is_staff %}<a href="/admin/">Admin</a>{% endif %}
+    </nav>
+    <span class="user">
+      {{ user.get_username }} ·
+      <form action="{% url 'logout' %}" method="post" class="inline-form">{% csrf_token %}
+        <button type="submit" class="btn small secondary">Log out</button>
+      </form>
+    </span>
+  </header>
+  {% endif %}
+  <main>
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

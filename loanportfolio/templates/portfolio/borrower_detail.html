@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}{{ borrower.customer_id }} — {{ borrower.name }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div>
+    <h1>{{ borrower.name }}</h1>
+    <p class="subtle">Customer ID {{ borrower.customer_id }} · {{ borrower.get_entity_type_display }}
+      {% if borrower.risk_rating %}· Risk {{ borrower.get_risk_rating_display }}{% endif %}</p>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'borrower_edit' borrower.pk %}">Edit Profile</a>
+    <a class="btn secondary" href="{% url 'export_borrower' borrower.pk %}">Export (CSV)</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="stat-row">
+    <div class="stat"><div class="num">${{ borrower.total_original_amount|floatformat:0 }}</div><div class="label">Total Original</div></div>
+    <div class="stat"><div class="num">${{ borrower.total_current_balance|floatformat:0 }}</div><div class="label">Current Balance</div></div>
+    <div class="stat"><div class="num">{{ borrower.earliest_maturity|default:"—" }}</div><div class="label">Earliest Maturity</div></div>
+    <div class="stat"><div class="num">{{ borrower.relationship_manager|default:"—" }}</div><div class="label">Relationship Mgr</div></div>
+  </div>
+  {% if borrower.notes %}<p class="subtle" style="margin-top:12px;">{{ borrower.notes }}</p>{% endif %}
+</div>
+
+<!-- Loans -->
+<div class="toolbar"><h2>Loans</h2><a class="btn small" href="{% url 'loan_create' borrower.pk %}">+ Add Loan</a></div>
+<div class="card">
+  {% if loans %}
+  <table>
+    <thead><tr><th>Loan #</th><th>Type</th><th>Original</th><th>Balance</th><th>Rate</th><th>Maturity</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for loan in loans %}
+      <tr>
+        <td>{{ loan.loan_number }}</td>
+        <td>{{ loan.get_loan_type_display }}</td>
+        <td>${{ loan.original_amount|floatformat:2 }}</td>
+        <td>${{ loan.current_balance|floatformat:2 }}</td>
+        <td>{{ loan.interest_rate|default:"—" }}%</td>
+        <td>{{ loan.maturity_date|default:"—" }}</td>
+        <td><span class="pill neutral">{{ loan.get_status_display }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="muted-empty">No loans recorded.</div>{% endif %}
+</div>
+
+<!-- Guarantors -->
+<div class="toolbar"><h2>Guarantors</h2><a class="btn small secondary" href="{% url 'guarantor_list' %}">Manage Guarantors</a></div>
+<div class="card">
+  {% if guarantors %}
+  <table>
+    <thead><tr><th>Name</th><th>Type</th><th>Guaranty Amount</th></tr></thead>
+    <tbody>
+      {% for g in guarantors %}
+      <tr>
+        <td><a href="{% url 'guarantor_edit' g.pk %}">{{ g.name }}</a></td>
+        <td>{{ g.get_guarantor_type_display }}</td>
+        <td>{% if g.guaranty_amount %}${{ g.guaranty_amount|floatformat:2 }}{% else %}Unlimited{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="muted-empty">No guarantors linked.</div>{% endif %}
+</div>
+
+<!-- Tracked items -->
+<div class="toolbar"><h2>Document &amp; Review Tracking</h2><a class="btn small" href="{% url 'tracked_item_create' borrower.pk %}">+ Add Tracked Item</a></div>
+<div class="card">
+  {% if tracked_items %}
+  <table>
+    <thead><tr><th>Item</th><th>Type</th><th>Interval</th><th>Due</th><th>Collected</th><th>Reviewed</th><th></th></tr></thead>
+    <tbody>
+      {% for item in tracked_items %}
+      <tr>
+        <td>{{ item.name }}{% if not item.active %} <span class="pill neutral">inactive</span>{% endif %}</td>
+        <td>{{ item.get_item_type_display }}</td>
+        <td>{{ item.get_interval_months_display }}</td>
+        <td>
+          {% if item.is_overdue %}<span class="pill overdue">{{ item.due_date }}</span>
+          {% elif item.is_due_soon %}<span class="pill soon">{{ item.due_date }}</span>
+          {% else %}<span class="pill ok">{{ item.due_date }}</span>{% endif %}
+        </td>
+        <td>{% if item.is_collected %}✓{% else %}—{% endif %}</td>
+        <td>{% if item.is_reviewed %}✓{% else %}—{% endif %}</td>
+        <td>
+          <a class="btn small secondary" href="{% url 'tracked_item_edit' item.pk %}">Edit</a>
+          <form action="{% url 'tracked_item_approve' item.pk %}" method="post" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn small approve">Approve &amp; Roll Forward</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="muted-empty">No tracked items. Add tax returns, financials, reviews, etc.</div>{% endif %}
+</div>
+
+<!-- Past financials -->
+<div class="toolbar"><h2>Past Financials</h2><a class="btn small" href="{% url 'financial_create' borrower.pk %}">+ Add Financials</a></div>
+<div class="card">
+  {% if financials %}
+  <table>
+    <thead><tr><th>Period</th><th>Type</th><th>Revenue</th><th>EBITDA</th><th>Net Income</th><th>Total Assets</th><th>Total Liab.</th><th>TNW</th></tr></thead>
+    <tbody>
+      {% for f in financials %}
+      <tr>
+        <td>{{ f.period_label }}</td>
+        <td>{{ f.get_period_type_display }}</td>
+        <td>{{ f.revenue|default:"—" }}</td>
+        <td>{{ f.ebitda|default:"—" }}</td>
+        <td>{{ f.net_income|default:"—" }}</td>
+        <td>{{ f.total_assets|default:"—" }}</td>
+        <td>{{ f.total_liabilities|default:"—" }}</td>
+        <td>{{ f.tangible_net_worth|default:"—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="muted-empty">No financials recorded.</div>{% endif %}
+</div>
+{% endblock %}
